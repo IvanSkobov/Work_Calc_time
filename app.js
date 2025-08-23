@@ -17,7 +17,7 @@ class RateCalculator {
         // Day edit modal elements
         this.modalDateEl = document.getElementById('modalDate');
         this.rateOptions = document.querySelectorAll('.rate-option');
-        this.bonusCheckbox = document.getElementById('bonusCheckbox');
+        this.bonusSelect = document.getElementById('bonusSelect');
         this.bonusAmountEl = document.getElementById('bonusAmount');
         this.customRateInput = document.getElementById('customRate');
         this.salaryInput = document.getElementById('salaryInput');
@@ -26,6 +26,12 @@ class RateCalculator {
         
         // Settings modal elements
         this.saveSettingsBtn = document.getElementById('saveSettings');
+        
+        // Deduction checkboxes
+        this.ipnCheckbox = document.getElementById('ipnCheckbox');
+        this.opvCheckbox = document.getElementById('opvCheckbox');
+        this.alimonyCheckbox = document.getElementById('alimonyCheckbox');
+        this.vosmsCheckbox = document.getElementById('vosmsCheckbox');
         
         // Summary elements
         this.baseTotalEl = document.getElementById('baseTotal');
@@ -39,6 +45,7 @@ class RateCalculator {
         this.selectedRateType = null;
         this.entries = this.loadEntries();
         this.rates = this.loadRates();
+        this.deductions = this.loadDeductions();
         
         // Month picker
         this.monthPicker = document.getElementById('monthPicker');
@@ -75,6 +82,12 @@ class RateCalculator {
             });
         });
         
+        // Bonus selection change
+        this.bonusSelect.addEventListener('change', () => this.updateBonusDisplay());
+        
+        // Custom rate input change
+        this.customRateInput.addEventListener('input', () => this.updateBonusDisplay());
+        
         // Save day button
         this.saveDayBtn.addEventListener('click', () => this.saveDay());
         
@@ -89,6 +102,27 @@ class RateCalculator {
         
         // Export button
         this.exportBtn.addEventListener('click', () => this.exportToTable());
+        
+        // Handle Electron menu events
+        if (window.require) {
+            const { ipcRenderer } = require('electron');
+            
+            ipcRenderer.on('new-month', () => {
+                this.currentDate = new Date();
+                this.renderCalendar();
+                this.updateSummary();
+            });
+            
+            ipcRenderer.on('export-data', () => {
+                this.exportToTable();
+            });
+            
+            ipcRenderer.on('show-about', () => {
+                if (window.showAboutDialog) {
+                    window.showAboutDialog();
+                }
+            });
+        }
         
         // Close modals when clicking outside
         window.addEventListener('click', (e) => {
@@ -158,8 +192,9 @@ class RateCalculator {
                 console.log('Day element classes after adding:', dayEl.className);
                 
                 // Add bonus indicator
-                if (entry.hasBonus) {
+                if (entry.bonusPercent) {
                     dayEl.classList.add('has-bonus');
+                    dayEl.setAttribute('data-bonus', entry.bonusPercent);
                 }
             }
             
@@ -185,7 +220,7 @@ class RateCalculator {
         this.rateOptions.forEach(opt => opt.classList.remove('selected'));
         this.customRateInput.value = '';
         this.salaryInput.value = '';
-        this.bonusCheckbox.checked = false;
+        this.bonusSelect.value = 'none';
         
         // If we have an entry for this date, populate the form
         if (entry.rateType) {
@@ -201,9 +236,11 @@ class RateCalculator {
                 this.customRateInput.value = entry.customRate;
             }
             
-            // Set bonus checkbox
-            if (entry.hasBonus) {
-                this.bonusCheckbox.checked = true;
+            // Set bonus select
+            if (entry.bonusPercent) {
+                this.bonusSelect.value = entry.bonusPercent.toString();
+            } else {
+                this.bonusSelect.value = 'none';
             }
             
             // Set salary if exists
@@ -211,6 +248,9 @@ class RateCalculator {
                 this.salaryInput.value = entry.salary;
             }
         }
+        
+        // Update bonus display
+        this.updateBonusDisplay();
         
         // Show the modal
         this.dayEditModal.style.display = 'flex';
@@ -227,7 +267,7 @@ class RateCalculator {
         this.entries[dateKey] = {
             rateType: this.selectedRateType,
             customRate: customRate,
-            hasBonus: this.bonusCheckbox.checked,
+            bonusPercent: this.bonusSelect.value === 'none' ? null : parseInt(this.bonusSelect.value),
             salary: salary,
             date: this.selectedDate.toISOString()
         };
@@ -243,6 +283,19 @@ class RateCalculator {
         
         // Show success message
         this.showMessage('Данные сохранены', 'success');
+    }
+    
+    // Update bonus display
+    updateBonusDisplay() {
+        const bonusPercent = this.bonusSelect.value;
+        const baseRate = this.rates.standard || 0;
+        
+        if (bonusPercent === 'none') {
+            this.bonusAmountEl.textContent = '+0 ₸';
+        } else {
+            const bonus = baseRate * (parseInt(bonusPercent) / 100);
+            this.bonusAmountEl.textContent = `+${this.formatWithSpaces(bonus)} ₸`;
+        }
     }
     
     // Delete day entry
@@ -282,9 +335,9 @@ class RateCalculator {
                 // Always add base rate for marked days
                 baseTotal += baseRate;
                 
-                // Calculate bonus (20% of base rate) if checked
-                if (entry.hasBonus) {
-                    const bonus = baseRate * 0.2;
+                // Calculate bonus based on percentage if set
+                if (entry.bonusPercent) {
+                    const bonus = baseRate * (entry.bonusPercent / 100);
                     bonusTotal += bonus;
                 }
                 
@@ -304,7 +357,15 @@ class RateCalculator {
         
         // Calculate totals
         const totalExtras = extraTotal + bonusTotal;
-        const netExtra = (totalExtras * 0.625) - 8500;
+        
+        // Calculate deductions based on selected options
+        let totalDeductionPercent = 0;
+        if (this.deductions.ipn) totalDeductionPercent += 10;
+        if (this.deductions.opv) totalDeductionPercent += 10;
+        if (this.deductions.alimony) totalDeductionPercent += 25;
+        if (this.deductions.vosms) totalDeductionPercent += 2;
+        
+        const netExtra = totalExtras * (1 - totalDeductionPercent / 100);
         const monthlyTotal = baseTotal + netExtra;
 
         // Update the UI
@@ -315,6 +376,27 @@ class RateCalculator {
             netExtraEl.textContent = this.formatWithSpaces(netExtra) + ' ₸';
         }
         this.monthlyTotalEl.textContent = this.formatWithSpaces(monthlyTotal) + ' ₸';
+        
+        // Update deductions info
+        this.updateDeductionsInfo();
+    }
+    
+    // Update deductions info display
+    updateDeductionsInfo() {
+        const deductionsInfoEl = document.getElementById('deductionsInfo');
+        if (deductionsInfoEl) {
+            const activeDeductions = [];
+            if (this.deductions.ipn) activeDeductions.push('ИПН 10%');
+            if (this.deductions.opv) activeDeductions.push('ОПВ 10%');
+            if (this.deductions.alimony) activeDeductions.push('Алименты 25%');
+            if (this.deductions.vosms) activeDeductions.push('ВОСМС 2%');
+            
+            if (activeDeductions.length > 0) {
+                deductionsInfoEl.textContent = activeDeductions.join(', ');
+            } else {
+                deductionsInfoEl.textContent = 'Нет вычетов';
+            }
+        }
     }
     
     // Change month
@@ -331,6 +413,12 @@ class RateCalculator {
         document.getElementById('twoOfFourRate').value = this.rates.twoOfFour || '';
         document.getElementById('withStudentRate').value = this.rates.withStudent || '';
         
+        // Populate deductions form with current settings
+        this.ipnCheckbox.checked = this.deductions.ipn;
+        this.opvCheckbox.checked = this.deductions.opv;
+        this.alimonyCheckbox.checked = this.deductions.alimony;
+        this.vosmsCheckbox.checked = this.deductions.vosms;
+        
         // Show the settings modal
         this.settingsModal.style.display = 'flex';
     }
@@ -345,8 +433,17 @@ class RateCalculator {
             withStudent: parseFloat(document.getElementById('withStudentRate').value) || 0
         };
         
+        // Get deductions from form
+        this.deductions = {
+            ipn: this.ipnCheckbox.checked,
+            opv: this.opvCheckbox.checked,
+            alimony: this.alimonyCheckbox.checked,
+            vosms: this.vosmsCheckbox.checked
+        };
+        
         // Save to local storage
         localStorage.setItem('rateCalculatorRates', JSON.stringify(this.rates));
+        localStorage.setItem('rateCalculatorDeductions', JSON.stringify(this.deductions));
         
         // Update the calendar
         this.renderCalendar();
@@ -408,6 +505,13 @@ class RateCalculator {
             csv += `Чистая сумма доплат:,${netExtraEl.textContent}\n`;
         }
         csv += `Итого за месяц:,${this.monthlyTotalEl.textContent}\n`;
+        
+        // Информация о вычетах
+        csv += '\nПрименяемые вычеты:\n';
+        if (this.deductions.ipn) csv += 'ИПН (10%)\n';
+        if (this.deductions.opv) csv += 'ОПВ (10%)\n';
+        if (this.deductions.alimony) csv += 'Алименты (25%)\n';
+        if (this.deductions.vosms) csv += 'ВОСМС (2%)\n';
 
         // Сохраняем как обычный csv-файл с BOM для корректного открытия в Excel
         const BOM = '\uFEFF';
@@ -466,6 +570,17 @@ class RateCalculator {
             twoOfThree: 0,
             twoOfFour: 0,
             withStudent: 0
+        };
+    }
+    
+    // Load deductions from local storage
+    loadDeductions() {
+        const saved = localStorage.getItem('rateCalculatorDeductions');
+        return saved ? JSON.parse(saved) : {
+            ipn: true,
+            opv: true,
+            alimony: false,
+            vosms: true
         };
     }
     

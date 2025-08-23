@@ -202,7 +202,7 @@ h1 {
 
 /* Bonus indicator */
 .calendar-day.has-bonus::after {
-    content: '20%';
+    content: attr(data-bonus) '%';
     position: absolute;
     top: 4px;
     right: 4px;
@@ -236,7 +236,7 @@ h1 {
 
 /* Bonus indicator */
 .day.has-bonus::after {
-    content: '20%';
+    content: attr(data-bonus) '%';
     position: absolute;
     top: 4px;
     right: 4px;
@@ -489,6 +489,23 @@ button:hover {
     border-top: 2px solid #2196f3;
 }
 
+.deductions-info {
+    background-color: #e3f2fd;
+    border-radius: 6px;
+    padding: 12px 15px;
+    margin: 15px 0;
+}
+
+.deductions-info span:first-child {
+    color: #1976d2;
+    font-weight: 500;
+}
+
+.deductions-info span:last-child {
+    color: #0d47a1;
+    font-weight: 600;
+}
+
 /* Bonus toggle */
 .bonus-toggle {
     margin: 20px 0;
@@ -505,12 +522,23 @@ button:hover {
     align-items: center;
     cursor: pointer;
     font-weight: 500;
+    margin-right: 15px;
 }
 
-.bonus-toggle input[type="checkbox"] {
-    margin-right: 10px;
-    width: 20px;
-    height: 20px;
+.bonus-toggle select {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: white;
+    font-size: 14px;
+    min-width: 200px;
+    cursor: pointer;
+}
+
+.bonus-toggle select:focus {
+    outline: none;
+    border-color: #4a6cf7;
+    box-shadow: 0 0 0 2px rgba(74, 108, 247, 0.2);
 }
 
 .setting-option {
@@ -528,6 +556,101 @@ button:hover {
     border: 1px solid #ddd;
     border-radius: 4px;
     width: 120px;
+}
+
+/* Deductions options */
+.deductions-options {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.deductions-options h3 {
+    margin-bottom: 15px;
+    color: #495057;
+    font-size: 16px;
+}
+
+.deduction-option {
+    margin-bottom: 12px;
+}
+
+.deduction-option:last-child {
+    margin-bottom: 0;
+}
+
+.deduction-option label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 500;
+    color: #495057;
+}
+
+.deduction-option input[type="checkbox"] {
+    margin-right: 10px;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.deduction-option span {
+    font-size: 14px;
+}
+
+/* About modal styles */
+.about-modal {
+    max-width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.about-header {
+    text-align: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e1e4e8;
+}
+
+.about-header h2 {
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.version {
+    color: #6c757d;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.about-content h3 {
+    color: #495057;
+    margin: 20px 0 10px 0;
+    font-size: 18px;
+}
+
+.about-content ul {
+    margin: 10px 0;
+    padding-left: 20px;
+}
+
+.about-content li {
+    margin-bottom: 8px;
+    color: #495057;
+}
+
+.about-footer {
+    margin-top: 25px;
+    padding-top: 15px;
+    border-top: 1px solid #e1e4e8;
+    text-align: center;
+    color: #6c757d;
+}
+
+.about-footer p {
+    margin: 5px 0;
 }
 
 /* Responsive styles */

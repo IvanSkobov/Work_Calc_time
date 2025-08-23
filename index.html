@@ -44,8 +44,12 @@
                 <span id="extraTotal">0 ₽</span>
             </div>
             <div class="summary-item">
-                <span>Чистая сумма доплат (минус 37,5% и 8500₸):</span>
+                <span>Чистая сумма доплат (минус вычеты):</span>
                 <span id="netExtraTotal">0 ₸</span>
+            </div>
+            <div class="summary-item deductions-info">
+                <span>Применяемые вычеты:</span>
+                <span id="deductionsInfo">ИПН 10%, ОПВ 10%, ВОСМС 2%</span>
             </div>
             <div class="summary-item summary-total">
                 <span>Итого за месяц:</span>
@@ -81,10 +85,12 @@
             </div>
 
             <div class="bonus-toggle">
-                <label>
-                    <input type="checkbox" id="bonusCheckbox">
-                    <span>Добавить 20% от стандартной ставки</span>
-                </label>
+                <label for="bonusSelect">Надбавка:</label>
+                <select id="bonusSelect">
+                    <option value="none">Без надбавки</option>
+                    <option value="10">10% от стандартной ставки</option>
+                    <option value="20">20% от стандартной ставки</option>
+                </select>
                 <span id="bonusAmount">+0 ₽</span>
             </div>
 
@@ -105,35 +111,67 @@
         </div>
     </div>
 
-    <!-- Settings Modal -->
-    <div id="settingsModal" class="modal">
-        <div class="modal-content">
-            <span class="close">&times;</span>
-            <h2>Настройки ставок</h2>
-            <div class="settings-options">
-                <div class="setting-option">
-                    <label>Стандарт:</label>
-                    <input type="number" id="standardRate" value="1000">
+            <!-- Settings Modal -->
+        <div id="settingsModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>Настройки ставок</h2>
+                <div class="settings-options">
+                    <div class="setting-option">
+                        <label>Стандарт:</label>
+                        <input type="number" id="standardRate" value="1000">
+                    </div>
+                    <div class="setting-option">
+                        <label>2 из 3:</label>
+                        <input type="number" id="twoOfThreeRate" value="1200">
+                    </div>
+                    <div class="setting-option">
+                        <label>2 из 4:</label>
+                        <input type="number" id="twoOfFourRate" value="1500">
+                    </div>
+                    <div class="setting-option">
+                        <label>Со студентом:</label>
+                        <input type="number" id="withStudentRate" value="800">
+                    </div>
                 </div>
-                <div class="setting-option">
-                    <label>2 из 3:</label>
-                    <input type="number" id="twoOfThreeRate" value="1200">
+                
+                <h3>Настройки вычетов</h3>
+                <div class="deductions-options">
+                    <div class="deduction-option">
+                        <label>
+                            <input type="checkbox" id="ipnCheckbox" checked>
+                            <span>ИПН (10%)</span>
+                        </label>
+                    </div>
+                    <div class="deduction-option">
+                        <label>
+                            <input type="checkbox" id="opvCheckbox" checked>
+                            <span>ОПВ (10%)</span>
+                        </label>
+                    </div>
+                    <div class="deduction-option">
+                        <label>
+                            <input type="checkbox" id="alimonyCheckbox">
+                            <span>Алименты (25%)</span>
+                        </label>
+                    </div>
+                    <div class="deduction-option">
+                        <label>
+                            <input type="checkbox" id="vosmsCheckbox" checked>
+                            <span>ВОСМС (2%)</span>
+                        </label>
+                    </div>
                 </div>
-                <div class="setting-option">
-                    <label>2 из 4:</label>
-                    <input type="number" id="twoOfFourRate" value="1500">
+                
+                <div class="modal-footer">
+                    <button id="saveSettings" class="btn btn-primary"><i class="fas fa-save"></i> Сохранить настройки</button>
                 </div>
-                <div class="setting-option">
-                    <label>Со студентом:</label>
-                    <input type="number" id="withStudentRate" value="800">
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button id="saveSettings" class="btn btn-primary"><i class="fas fa-save"></i> Сохранить настройки</button>
             </div>
         </div>
-    </div>
 
+    <!-- Load the app info script -->
+    <script src="app-info.js"></script>
+    
     <!-- Load the app script -->
     <script src="app.js"></script>
     
