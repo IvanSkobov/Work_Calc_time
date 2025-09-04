@@ -598,6 +598,38 @@ button:hover {
 
 .deduction-option span {
     font-size: 14px;
+    font-weight: 500;
+}
+
+.deduction-option:nth-child(1) span {
+    color: #e74c3c; /* Красный для ИПН */
+}
+
+.deduction-option:nth-child(2) span {
+    color: #3498db; /* Синий для ОПВ */
+}
+
+.deduction-option:nth-child(3) span {
+    color: #2ecc71; /* Зеленый для ВОСМС */
+}
+
+.deduction-option:nth-child(4) span {
+    color: #f39c12; /* Оранжевый для алиментов */
+}
+
+.btn-secondary {
+    background-color: #95a5a6;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+.btn-secondary:hover {
+    background-color: #7f8c8d;
 }
 
 /* About modal styles */

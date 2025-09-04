@@ -1,0 +1,317 @@
+
+/* ===== МОБИЛЬНЫЕ СТИЛИ ===== */
+
+/* Основные мобильные настройки */
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+        max-width: 100%;
+    }
+    
+    header h1 {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+    }
+    
+    .settings {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .mobile-btn {
+        padding: 12px 16px;
+        font-size: 14px;
+        min-height: 44px; /* Минимальная высота для сенсорных устройств */
+        border-radius: 8px;
+    }
+    
+    /* Календарь для мобильных */
+    .calendar-container {
+        margin: 15px 0;
+    }
+    
+    .month-sidebar {
+        margin-bottom: 15px;
+    }
+    
+    .month-sidebar select {
+        padding: 10px;
+        font-size: 16px;
+        min-height: 44px;
+    }
+    
+    .calendar-header {
+        margin-bottom: 15px;
+    }
+    
+    .calendar-header h2 {
+        font-size: 1.2rem;
+    }
+    
+    .calendar-grid {
+        grid-template-columns: repeat(7, 1fr);
+        gap: 5px;
+    }
+    
+    .calendar-day {
+        min-height: 50px;
+        font-size: 14px;
+        padding: 5px;
+    }
+    
+    /* Модальные окна для мобильных */
+    .modal-content.mobile-modal {
+        width: 95%;
+        max-width: 400px;
+        margin: 20px auto;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    
+    .modal-content h2 {
+        font-size: 1.3rem;
+        margin-bottom: 15px;
+    }
+    
+    .modal-content h3 {
+        font-size: 1.1rem;
+        margin: 15px 0 10px 0;
+    }
+    
+    /* Селектор ставок для мобильных */
+    .rate-type-selector.mobile-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .rate-option {
+        padding: 15px 10px;
+        min-height: 80px;
+        font-size: 14px;
+    }
+    
+    .rate-option i {
+        font-size: 24px;
+        margin-bottom: 8px;
+    }
+    
+    /* Формы для мобильных */
+    .mobile-input {
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        min-height: 44px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        margin-top: 5px;
+    }
+    
+    .mobile-select {
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        min-height: 44px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        margin-top: 5px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+    
+    /* Кнопки для мобильных */
+    .modal-footer {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    
+    .modal-footer .btn {
+        width: 100%;
+        padding: 15px;
+        font-size: 16px;
+        min-height: 50px;
+    }
+    
+    /* Настройки для мобильных */
+    .settings-options {
+        margin-bottom: 20px;
+    }
+    
+    .setting-option {
+        margin-bottom: 15px;
+    }
+    
+    .setting-option label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+    
+    .deductions-options {
+        margin-bottom: 20px;
+    }
+    
+    .deduction-option {
+        margin-bottom: 15px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background: #f9f9f9;
+    }
+    
+    .deduction-option label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+    }
+    
+    .deduction-option input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+    }
+    
+    /* Сводка для мобильных */
+    .summary {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 8px;
+    }
+    
+    .summary h3 {
+        font-size: 1.2rem;
+        margin-bottom: 15px;
+    }
+    
+    .summary-item {
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .summary-item:last-child {
+        border-bottom: none;
+    }
+    
+    /* Закрытие модального окна */
+    .close {
+        position: absolute;
+        right: 15px;
+        top: 15px;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        color: #aaa;
+        padding: 5px;
+    }
+    
+    .close:hover {
+        color: #000;
+    }
+}
+
+/* Очень маленькие экраны */
+@media (max-width: 480px) {
+    .container {
+        padding: 5px;
+    }
+    
+    header h1 {
+        font-size: 1.3rem;
+    }
+    
+    .calendar-day {
+        min-height: 45px;
+        font-size: 12px;
+    }
+    
+    .rate-type-selector.mobile-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .modal-content.mobile-modal {
+        width: 98%;
+        margin: 10px auto;
+    }
+}
+
+/* Ландшафтная ориентация на мобильных */
+@media (max-width: 768px) and (orientation: landscape) {
+    .modal-content.mobile-modal {
+        max-height: 85vh;
+    }
+    
+    .rate-type-selector.mobile-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* Стили для сенсорных устройств */
+@media (hover: none) and (pointer: coarse) {
+    .calendar-day:hover {
+        transform: none;
+    }
+    
+    .rate-option:hover {
+        transform: none;
+    }
+    
+    .btn:hover {
+        transform: none;
+    }
+    
+    /* Увеличиваем области нажатия */
+    .calendar-day {
+        cursor: pointer;
+        -webkit-tap-highlight-color: rgba(0,0,0,0.1);
+    }
+    
+    .rate-option {
+        cursor: pointer;
+        -webkit-tap-highlight-color: rgba(0,0,0,0.1);
+    }
+    
+    .btn {
+        cursor: pointer;
+        -webkit-tap-highlight-color: rgba(0,0,0,0.1);
+    }
+}
+
+/* Анимации для мобильных */
+@media (max-width: 768px) {
+    .modal {
+        animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .calendar-day {
+        transition: background-color 0.2s ease;
+    }
+    
+    .rate-option {
+        transition: all 0.2s ease;
+    }
+    
+    .btn {
+        transition: all 0.2s ease;
+    }
+}
+

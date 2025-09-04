@@ -11,11 +11,22 @@ function createWindow() {
     height: 800,
     minWidth: 800,
     minHeight: 600,
+    // Отключаем все мультимедийные функции
+    webSecurity: true,
+    allowRunningInsecureContent: false,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
       enableRemoteModule: false,
-      webSecurity: true
+      webSecurity: true,
+      webAudio: false,
+      webgl: false,
+      plugins: false,
+      experimentalFeatures: false,
+      enableWebCodecs: false,
+      enableBlinkFeatures: false,
+      disableBackgroundThrottling: true,
+      backgroundThrottling: false
     },
     icon: path.join(__dirname, 'assets/icon.png'),
     title: 'Калькулятор ставок',
@@ -34,6 +45,19 @@ function createWindow() {
   // Handle window closed
   mainWindow.on('closed', () => {
     mainWindow = null;
+  });
+  
+  // Handle renderer process crashes
+  mainWindow.webContents.on('crashed', (event, killed) => {
+    console.log('Renderer process crashed:', { killed });
+    if (!killed) {
+      mainWindow.reload();
+    }
+  });
+  
+  // Handle unresponsive renderer
+  mainWindow.on('unresponsive', () => {
+    console.log('Window became unresponsive');
   });
 
   // Handle external links
@@ -149,6 +173,13 @@ function createMenu() {
 
 // App event handlers
 app.whenReady().then(() => {
+  // Отключаем мультимедийные функции на уровне приложения
+  app.commandLine.appendSwitch('--disable-audio');
+  app.commandLine.appendSwitch('--disable-video');
+  app.commandLine.appendSwitch('--disable-media-session');
+  app.commandLine.appendSwitch('--disable-features', 'AudioServiceOutOfProcess');
+  app.commandLine.appendSwitch('--disable-features', 'MediaSessionService');
+  
   createWindow();
   createMenu();
 

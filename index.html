@@ -135,30 +135,35 @@
                     </div>
                 </div>
                 
-                <h3>Настройки вычетов</h3>
+                <h3>Настройки вычетов (порядок применения)</h3>
                 <div class="deductions-options">
+                    <div class="deduction-option">
+                        <button id="updateYearBtn" class="btn btn-secondary" style="margin-bottom: 15px;">
+                            <i class="fas fa-sync-alt"></i> Обновить селектор месяцев
+                        </button>
+                    </div>
                     <div class="deduction-option">
                         <label>
                             <input type="checkbox" id="ipnCheckbox" checked>
-                            <span>ИПН (10%)</span>
+                            <span>1. ИПН (10%)</span>
                         </label>
                     </div>
                     <div class="deduction-option">
                         <label>
                             <input type="checkbox" id="opvCheckbox" checked>
-                            <span>ОПВ (10%)</span>
-                        </label>
-                    </div>
-                    <div class="deduction-option">
-                        <label>
-                            <input type="checkbox" id="alimonyCheckbox">
-                            <span>Алименты (25%)</span>
+                            <span>2. ОПВ (10%)</span>
                         </label>
                     </div>
                     <div class="deduction-option">
                         <label>
                             <input type="checkbox" id="vosmsCheckbox" checked>
-                            <span>ВОСМС (2%)</span>
+                            <span>3. ВОСМС (2%)</span>
+                        </label>
+                    </div>
+                    <div class="deduction-option">
+                        <label>
+                            <input type="checkbox" id="alimonyCheckbox">
+                            <span>4. Алименты (25%)</span>
                         </label>
                     </div>
                 </div>

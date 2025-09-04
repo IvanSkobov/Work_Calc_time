@@ -56,6 +56,15 @@ class RateCalculator {
         this.renderCalendar();
         this.updateSummary();
         
+        // Auto-update month picker when year changes
+        setInterval(() => {
+            const currentYear = new Date().getFullYear();
+            if (currentYear !== this.currentDate.getFullYear() && 
+                currentYear !== this.currentDate.getFullYear() - 1) {
+                this.updateMonthPicker();
+            }
+        }, 60000); // Проверяем каждую минуту
+        
         console.log('RateCalculator initialized');
     }
 
@@ -99,6 +108,12 @@ class RateCalculator {
         
         // Save settings button
         this.saveSettingsBtn.addEventListener('click', () => this.saveSettings());
+        
+        // Update year button
+        const updateYearBtn = document.getElementById('updateYearBtn');
+        if (updateYearBtn) {
+            updateYearBtn.addEventListener('click', () => this.updateMonthPicker());
+        }
         
         // Export button
         this.exportBtn.addEventListener('click', () => this.exportToTable());
@@ -358,14 +373,34 @@ class RateCalculator {
         // Calculate totals
         const totalExtras = extraTotal + bonusTotal;
         
-        // Calculate deductions based on selected options
-        let totalDeductionPercent = 0;
-        if (this.deductions.ipn) totalDeductionPercent += 10;
-        if (this.deductions.opv) totalDeductionPercent += 10;
-        if (this.deductions.alimony) totalDeductionPercent += 25;
-        if (this.deductions.vosms) totalDeductionPercent += 2;
+        // Calculate deductions based on selected options in specific order
+        let remainingAmount = totalExtras;
         
-        const netExtra = totalExtras * (1 - totalDeductionPercent / 100);
+        // 1. ИПН (10%)
+        if (this.deductions.ipn) {
+            const ipnAmount = remainingAmount * 0.10;
+            remainingAmount -= ipnAmount;
+        }
+        
+        // 2. ОПВ (10%)
+        if (this.deductions.opv) {
+            const opvAmount = remainingAmount * 0.10;
+            remainingAmount -= opvAmount;
+        }
+        
+        // 3. ВОСМС (2%)
+        if (this.deductions.vosms) {
+            const vosmsAmount = remainingAmount * 0.02;
+            remainingAmount -= vosmsAmount;
+        }
+        
+        // 4. Алименты (25%)
+        if (this.deductions.alimony) {
+            const alimonyAmount = remainingAmount * 0.25;
+            remainingAmount -= alimonyAmount;
+        }
+        
+        const netExtra = remainingAmount;
         const monthlyTotal = baseTotal + netExtra;
 
         // Update the UI
@@ -386,13 +421,15 @@ class RateCalculator {
         const deductionsInfoEl = document.getElementById('deductionsInfo');
         if (deductionsInfoEl) {
             const activeDeductions = [];
+            
+            // Показываем вычеты в порядке их применения
             if (this.deductions.ipn) activeDeductions.push('ИПН 10%');
             if (this.deductions.opv) activeDeductions.push('ОПВ 10%');
-            if (this.deductions.alimony) activeDeductions.push('Алименты 25%');
             if (this.deductions.vosms) activeDeductions.push('ВОСМС 2%');
+            if (this.deductions.alimony) activeDeductions.push('Алименты 25%');
             
             if (activeDeductions.length > 0) {
-                deductionsInfoEl.textContent = activeDeductions.join(', ');
+                deductionsInfoEl.textContent = activeDeductions.join(' → ');
             } else {
                 deductionsInfoEl.textContent = 'Нет вычетов';
             }
@@ -402,6 +439,7 @@ class RateCalculator {
     // Change month
     changeMonth(direction) {
         this.currentDate.setMonth(this.currentDate.getMonth() + direction);
+        this.updateMonthPicker(); // Обновляем селектор месяцев
         this.renderCalendar();
     }
     
@@ -506,12 +544,12 @@ class RateCalculator {
         }
         csv += `Итого за месяц:,${this.monthlyTotalEl.textContent}\n`;
         
-        // Информация о вычетах
-        csv += '\nПрименяемые вычеты:\n';
-        if (this.deductions.ipn) csv += 'ИПН (10%)\n';
-        if (this.deductions.opv) csv += 'ОПВ (10%)\n';
-        if (this.deductions.alimony) csv += 'Алименты (25%)\n';
-        if (this.deductions.vosms) csv += 'ВОСМС (2%)\n';
+        // Информация о вычетах в порядке применения
+        csv += '\nПрименяемые вычеты (в порядке расчета):\n';
+        if (this.deductions.ipn) csv += '1. ИПН (10%)\n';
+        if (this.deductions.opv) csv += '2. ОПВ (10%)\n';
+        if (this.deductions.vosms) csv += '3. ВОСМС (2%)\n';
+        if (this.deductions.alimony) csv += '4. Алименты (25%)\n';
 
         // Сохраняем как обычный csv-файл с BOM для корректного открытия в Excel
         const BOM = '\uFEFF';
@@ -587,20 +625,49 @@ class RateCalculator {
     // Initialize month picker
     initMonthPicker() {
         const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-        const currentYear = this.currentDate.getFullYear();
-        this.monthPicker.innerHTML = '';
-        months.forEach((month, i) => {
-            const option = document.createElement('option');
-            option.value = `${currentYear}-${i+1}`;
-            option.textContent = `${month} ${currentYear}`;
-            if (i === this.currentDate.getMonth()) option.selected = true;
-            this.monthPicker.appendChild(option);
-        });
+        this.updateMonthPicker();
+        
         this.monthPicker.addEventListener('change', (e) => {
             const [year, month] = e.target.value.split('-').map(Number);
             this.currentDate = new Date(year, month - 1, 1);
             this.renderCalendar();
             this.updateSummary();
         });
+    }
+    
+    // Update month picker with current year and next year
+    updateMonthPicker() {
+        const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+        const currentYear = this.currentDate.getFullYear();
+        const nextYear = currentYear + 1;
+        
+        this.monthPicker.innerHTML = '';
+        
+        // Add months for current year
+        months.forEach((month, i) => {
+            const option = document.createElement('option');
+            option.value = `${currentYear}-${i+1}`;
+            option.textContent = `${month} ${currentYear}`;
+            if (i === this.currentDate.getMonth() && this.currentDate.getFullYear() === currentYear) {
+                option.selected = true;
+            }
+            this.monthPicker.appendChild(option);
+        });
+        
+        // Add months for next year
+        months.forEach((month, i) => {
+            const option = document.createElement('option');
+            option.value = `${nextYear}-${i+1}`;
+            option.textContent = `${month} ${nextYear}`;
+            if (i === this.currentDate.getMonth() && this.currentDate.getFullYear() === nextYear) {
+                option.selected = true;
+            }
+            this.monthPicker.appendChild(option);
+        });
+        
+        // Если текущий год больше чем следующий год в селекторе, обновляем
+        if (this.currentDate.getFullYear() > nextYear) {
+            this.updateMonthPicker();
+        }
     }
 }
